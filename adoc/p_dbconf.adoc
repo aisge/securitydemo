@@ -29,6 +29,7 @@ create table quarkus_user_role (
 
 insert into quarkus_user values (1, 'max',  'passme');
 insert into quarkus_user values (2, 'susi', 'passme');
+insert into quarkus_user values (3, 'hansi', 'passme');  -- keine Rolle
 insert into quarkus_user_role values (1, 'admin');
 insert into quarkus_user_role values (1, 'user');
 insert into quarkus_user_role values (2, 'user');
@@ -44,15 +45,17 @@ quarkus.http.auth.basic=true
 quarkus.security.jdbc.enabled=true
 quarkus.security.jdbc.principal-query.sql=\
     SELECT u.password, r.role FROM quarkus_user u \
-    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
+    LEFT JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.clear-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.clear-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.attribute-mappings.0.index=2
 quarkus.security.jdbc.principal-query.attribute-mappings.0.to=groups
 ----
 
-NOTE: Der JOIN liefert *eine Zeile pro Rolle*, Elytron sammelt alle Werte in `groups`. +
-`'admin,user'` in einer Spalte wäre dagegen eine einzige Rolle namens "admin,user" (-> 403).
+[.small]
+* Der JOIN liefert *eine Zeile pro Rolle*, Elytron sammelt alle Werte in `groups`
+* *LEFT* JOIN: User ohne Rolle (hansi) kann sich anmelden -> *403* statt 401
+* `'admin,user'` in einer Spalte wäre eine einzige Rolle "admin,user"
 
 [.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
 === Passwörter mit bcrypt
@@ -64,7 +67,7 @@ Tabelle `quarkus_user` um `salt varchar(255)` und `iteration_count int` erweiter
 ----
 quarkus.security.jdbc.principal-query.sql=SELECT u.password, u.salt, \
     u.iteration_count, r.role FROM quarkus_user u \
-    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
+    LEFT JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.salt-index=2
