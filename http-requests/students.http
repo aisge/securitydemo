@@ -7,6 +7,11 @@ GET http://localhost:8080/students
 Accept: application/json
 Authorization: Basic susi passme
 
+### Als Admin (max) lesen -> 200 (max hat die Rollen admin UND user)
+GET http://localhost:8080/students
+Accept: application/json
+Authorization: Basic max passme
+
 ### Als User (susi) anlegen -> 403
 POST http://localhost:8080/students
 Content-Type: application/json

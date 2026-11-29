@@ -49,6 +49,16 @@ class StudentEndpointTest {
     }
 
     @Test
+    void getAllAsAdmin() {
+        // max hat mehrere Rollen (admin und user) -> darf auch lesen
+        asAdmin()
+                .when().get("/students")
+                .then()
+                .statusCode(200)
+                .body("$.size()", is(4));
+    }
+
+    @Test
     void get() {
         asUser()
                 .when().get("/students/it0001")
