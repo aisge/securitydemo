@@ -10,7 +10,7 @@ Jede Security-Variante liegt in einem eigenen Branch:
 | `elytron.properties` | Basic Auth, User/Rollen in Properties-Files (MD5-Hashes)        |
 | `elytron.jdbc`       | Basic Auth, User/Rollen in der Datenbank (bcrypt)               |
 | `security.jpa`       | Basic Auth, User als JPA-Entity, Rollen in eigener Tabelle      |
-| `jwt`                | selbst ausgestellte JSON Web Tokens (SmallRye JWT)              |
+| `jwt`                | selbst ausgestellte JSON Web Tokens (SmallRye JWT), Angular-Client in `frontend/` |
 | `keycloak`           | OpenID Connect mit Keycloak (Dev Services oder eigener Server)  |
 
 ```shell
