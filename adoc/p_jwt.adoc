@@ -201,6 +201,34 @@ Authorization: Bearer {{token}}
 RestAssured: `given().auth().oauth2(token).when().get("/students")`
 
 [.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
+=== JWT in Angular-Client / Login
+
+Login-Formular schickt Username und Passwort, das Backend antwortet mit dem JWT (Text):
+
+[.source18]
+[source,typescript]
+----
+login(username: string, password: string): Observable<string> {
+  return this.http
+    .post(`${backendUrl}/security/login`, { username, password },
+          { responseType: 'text' })
+    .pipe(tap((token) => localStorage.setItem('token', token)));
+}
+----
+
+User, Rollen und Ablauf aus dem Payload lesen (nur zur Anzeige -- die Signatur prüft das Backend):
+
+[.source18]
+[source,typescript]
+----
+const claims = JSON.parse(atob(token.split('.')[1]
+                  .replace(/-/g, '+').replace(/_/g, '/')));
+claims.upn;      // "susi"
+claims.groups;   // ["user"]
+claims.exp;      // Ablauf in Sekunden seit 1970
+----
+
+[.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
 === JWT in Angular-Client / Interceptor
 
 Das Token wird nach dem Login meist im LocalStorage abgelegt und muss bei allen Requests im Header mitgesendet werden -- dafür ein funktionaler Interceptor:
@@ -246,3 +274,13 @@ Routing-Tabelle:
 ----
 { path: 'students', component: StudentsComponent, canActivate: [authGuard] }
 ----
+
+[.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
+=== Angular-Client im Demo-Projekt
+
+[.small]
+* Branch `jwt`, Ordner `frontend` -- `npm install`, `npm start` -> http://localhost:4200
+* Interceptor: bei *401* (Token abgelaufen/manipuliert) -> Logout und zurück zum Login
+* susi legt Student an -> Backend liefert *403*
+
+image::jwt_angular_students.png[Angular-Client mit JWT,width=55%]
