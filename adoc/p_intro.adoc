@@ -50,4 +50,3 @@ public Response create(Student s) { ... }
 ----
 
 * Ohne Anmeldung -> *401 Unauthorized*, falsche Rolle -> *403 Forbidden*
-* Seit Quarkus 3: `+jakarta.*+` statt `+javax.*+`

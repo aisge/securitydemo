@@ -426,7 +426,7 @@ public List&lt;Student&gt; getAll() { ... }
 @POST
 @RolesAllowed("admin")
 public Response create(Student s) { ... }</code></pre></div></div>
-<div class="ulist"><ul><li><p>Ohne Anmeldung &#8594; <strong>401 Unauthorized</strong>, falsche Rolle &#8594; <strong>403 Forbidden</strong></p></li><li><p>Seit Quarkus 3: <code>jakarta.*</code> statt <code>javax.*</code></p></li></ul></div></div></section></section>
+<div class="ulist"><ul><li><p>Ohne Anmeldung &#8594; <strong>401 Unauthorized</strong>, falsche Rolle &#8594; <strong>403 Forbidden</strong></p></li></ul></div></div></section></section>
 <section><section id="_elytron_properties_file" class="lightbg" data-background-opacity="0.2"><h2>Elytron - Properties File</h2><div class="slide-content"><div class="paragraph"><p>Einfachste Variante: User, Passwörter und Rollen in Properties-Files.<br>
 Branch: <code>elytron.properties</code></p></div></div></section><section id="_extension_und_konfiguration" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Extension und Konfiguration</h2><div class="slide-content"><div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">./mvnw quarkus:add-extension \
     -Dextensions="quarkus-elytron-security-properties-file"</code></pre></div></div>
