@@ -22,11 +22,12 @@ create table quarkus_user_role (
   primary key (user_id, role)
 );
 
--- Passwort beider User: passme
+-- Passwort aller User: passme
 insert into quarkus_user(id, username, password, salt, iteration_count) values (1, 'max', 'sjl8xkG1Mc/yQF1Nengx3Ogg57Y5F0c=', 'ZE9EKfds3D7VT/0bTNCIgg==', 10);
 insert into quarkus_user(id, username, password, salt, iteration_count) values (2, 'susi', 'aPnJAMErXgXIR1RlsB1yegY2JmNeXps=', 'pc9CKhxWJmag8dbHzg7yKA==', 10);
+insert into quarkus_user(id, username, password, salt, iteration_count) values (3, 'hansi', 'aPnJAMErXgXIR1RlsB1yegY2JmNeXps=', 'pc9CKhxWJmag8dbHzg7yKA==', 10);
 
--- max hat die Rollen admin UND user, susi nur user
+-- max hat die Rollen admin UND user, susi nur user, hansi keine Rolle
 insert into quarkus_user_role(user_id, role) values (1, 'admin');
 insert into quarkus_user_role(user_id, role) values (1, 'user');
 insert into quarkus_user_role(user_id, role) values (2, 'user');

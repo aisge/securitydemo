@@ -40,6 +40,15 @@ class StudentEndpointTest {
     }
 
     @Test
+    void getAllWithoutRole_403() {
+        // hansi hat keine Rolle: Anmeldung klappt (LEFT JOIN), aber @RolesAllowed("user") -> 403
+        given().auth().preemptive().basic("hansi", "passme")
+                .when().get("/students")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
     void getAll() {
         asUser()
                 .when().get("/students")

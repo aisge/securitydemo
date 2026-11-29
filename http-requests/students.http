@@ -12,6 +12,11 @@ GET http://localhost:8080/students
 Accept: application/json
 Authorization: Basic max passme
 
+### Ohne Rolle (hansi) -> 403 (angemeldet, aber keine Berechtigung)
+GET http://localhost:8080/students
+Accept: application/json
+Authorization: Basic hansi passme
+
 ### Als User (susi) anlegen -> 403
 POST http://localhost:8080/students
 Content-Type: application/json
