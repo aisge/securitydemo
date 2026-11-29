@@ -30,6 +30,30 @@ git branch --all
 * Datenbank: H2 In-Memory -- kein DB-Start nötig, Daten kommen aus `import.sql`
 * Starten mit `./mvnw quarkus:dev`, Tests mit `./mvnw test`
 
+[.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
+=== Datenbank ansehen
+
+Nur solange `./mvnw quarkus:dev` läuft:
+
+[.small]
+* *Dev UI:* http://localhost:8080/q/dev-ui -> Agroal -> Datenbankansicht (Tabellen, Definition, ER-Diagramm, SQL)
+* *IntelliJ/DataGrip:* `jdbc:h2:tcp://localhost:9095/mem:quarkus`, User/Passwort `quarkus`
+
+`application.properties` (im Projekt schon enthalten):
+
+[source,bash]
+----
+# fixer Port statt Zufall (nicht 9092 = H2-Standard)
+%dev.quarkus.datasource.devservices.port=9095
+# SQL-Abfragen in der Dev UI erlauben
+%dev.quarkus.datasource.dev-ui.allow-sql=true
+----
+
+[.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
+=== Dev UI -- Datenbankansicht
+
+image::devui_database_view.png[Dev UI Datenbankansicht,width=80%]
+
 [.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
 === Security Policy mittels Annotationen
 
