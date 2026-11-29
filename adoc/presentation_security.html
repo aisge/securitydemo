@@ -623,7 +623,19 @@ Content-Type: application/json
 ###
 GET http://localhost:8080/students
 Authorization: Bearer {{token}}</code></pre></div></div>
-<div class="paragraph"><p>RestAssured: <code>given().auth().oauth2(token).when().get("/students")</code></p></div></div></section><section id="_jwt_in_angular_client_interceptor" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>JWT in Angular-Client / Interceptor</h2><div class="slide-content"><div class="paragraph"><p>Das Token wird nach dem Login meist im LocalStorage abgelegt und muss bei allen Requests im Header mitgesendet werden&#8201;&#8212;&#8201;dafür ein funktionaler Interceptor:</p></div>
+<div class="paragraph"><p>RestAssured: <code>given().auth().oauth2(token).when().get("/students")</code></p></div></div></section><section id="_jwt_in_angular_client_login" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>JWT in Angular-Client / Login</h2><div class="slide-content"><div class="paragraph"><p>Login-Formular schickt Username und Passwort, das Backend antwortet mit dem JWT (Text):</p></div>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-typescript hljs" data-noescape="true" data-lang="typescript">login(username: string, password: string): Observable&lt;string&gt; {
+  return this.http
+    .post(`${backendUrl}/security/login`, { username, password },
+          { responseType: 'text' })
+    .pipe(tap((token) =&gt; localStorage.setItem('token', token)));
+}</code></pre></div></div>
+<div class="paragraph"><p>User, Rollen und Ablauf aus dem Payload lesen (nur zur Anzeige&#8201;&#8212;&#8201;die Signatur prüft das Backend):</p></div>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-typescript hljs" data-noescape="true" data-lang="typescript">const claims = JSON.parse(atob(token.split('.')[1]
+                  .replace(/-/g, '+').replace(/_/g, '/')));
+claims.upn;      // "susi"
+claims.groups;   // ["user"]
+claims.exp;      // Ablauf in Sekunden seit 1970</code></pre></div></div></div></section><section id="_jwt_in_angular_client_interceptor" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>JWT in Angular-Client / Interceptor</h2><div class="slide-content"><div class="paragraph"><p>Das Token wird nach dem Login meist im LocalStorage abgelegt und muss bei allen Requests im Header mitgesendet werden&#8201;&#8212;&#8201;dafür ein funktionaler Interceptor:</p></div>
 <div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-typescript hljs" data-noescape="true" data-lang="typescript">export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
   const token = localStorage.getItem('token');
   return next(token
@@ -640,7 +652,8 @@ Authorization: Bearer {{token}}</code></pre></div></div>
     : router.createUrlTree(['login']);
 };</code></pre></div></div>
 <div class="paragraph"><p>Routing-Tabelle:</p></div>
-<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-typescript hljs" data-noescape="true" data-lang="typescript">{ path: 'students', component: StudentsComponent, canActivate: [authGuard] }</code></pre></div></div></div></section></section>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-typescript hljs" data-noescape="true" data-lang="typescript">{ path: 'students', component: StudentsComponent, canActivate: [authGuard] }</code></pre></div></div></div></section><section id="_angular_client_im_demo_projekt" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Angular-Client im Demo-Projekt</h2><div class="slide-content"><div class="ulist small"><ul><li><p>Branch <code>jwt</code>, Ordner <code>frontend</code>&#8201;&#8212;&#8201;<code>npm install</code>, <code>npm start</code> &#8594; <a href="http://localhost:4200" class="bare">http://localhost:4200</a></p></li><li><p>Interceptor: bei <strong>401</strong> (Token abgelaufen/manipuliert) &#8594; Logout und zurück zum Login</p></li><li><p>susi legt Student an &#8594; Backend liefert <strong>403</strong></p></li></ul></div>
+<div class="imageblock"><img src="images/jwt_angular_students.png" alt="Angular-Client mit JWT" width="55%"></div></div></section></section>
 <section><section id="_keycloak" class="lightbg" data-background-opacity="0.2"><h2>Keycloak</h2><div class="slide-content"><div class="paragraph"><p>Einsatz von Keycloak zur Benutzer- und Rechteverwaltung (OpenID Connect).<br>
 Branch: <code>keycloak</code></p></div></div></section><section id="_was_ist_keycloak" class="lightbg" data-background-opacity="0.2"><h2>Was ist Keycloak</h2><div class="slide-content"><div class="ulist"><ul><li><p>Open-Source-Software</p></li><li><p>zertifizierte OpenID-Connect-Implementierung (CNCF-Projekt, ursprünglich Red Hat)</p></li><li><p>SSO (Single Sign On)</p></li><li><p>Eine Identität für mehrere Anwendungen (analog Google od.
 Facebook-Login)</p></li><li><p>Kümmert sich um Authorisierung und Authentisierung</p><div class="ulist"><ul><li><p>Zugriff auf LDAP bzw.
