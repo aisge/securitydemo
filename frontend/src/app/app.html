@@ -1,0 +1,13 @@
+<header>
+  <span class="title">Security Demo (JWT)</span>
+  @if (auth.isLoggedIn()) {
+    <div class="user">
+      <span>{{ auth.userName() }} ({{ auth.roles().join(', ') }})</span>
+      <button type="button" (click)="logout()">Logout</button>
+    </div>
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>

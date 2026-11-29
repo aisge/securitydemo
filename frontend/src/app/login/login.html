@@ -1,0 +1,20 @@
+<h1>Login</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Username
+    <input formControlName="username" autocomplete="username" />
+  </label>
+  <label>
+    Passwort
+    <input formControlName="password" type="password" autocomplete="current-password" />
+  </label>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <button type="submit" [disabled]="form.invalid || loading()">Anmelden</button>
+</form>
+
+<p class="hint">Demo-User: <code>max</code> (admin, user) oder <code>susi</code> (user), Passwort <code>passme</code></p>
