@@ -9,6 +9,7 @@ Jede Security-Variante liegt in einem eigenen Branch:
 | `master`             | Ausgangsprojekt ohne Security (REST + Hibernate ORM Panache)    |
 | `elytron.properties` | Basic Auth, User/Rollen in Properties-Files (MD5-Hashes)        |
 | `elytron.jdbc`       | Basic Auth, User/Rollen in der Datenbank (bcrypt)               |
+| `security.jpa`       | Basic Auth, User als JPA-Entity, Rollen in eigener Tabelle      |
 | `jwt`                | selbst ausgestellte JSON Web Tokens (SmallRye JWT)              |
 | `keycloak`           | OpenID Connect mit Keycloak (Dev Services oder eigener Server)  |
 

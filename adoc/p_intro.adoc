@@ -9,6 +9,7 @@ Folgende Varianten werden hier behandelt:
 
 * Benutzerkonfiguration in Properties-Files (Elytron)
 * Benutzerkonfiguration in der DB (Elytron JDBC)
+* User als JPA-Entity (Security JPA)
 * JWT (SmallRye JWT)
 * OpenID Connect / Keycloak
 
@@ -25,7 +26,7 @@ Basis: Java 21, Quarkus 3.40, Keycloak 26.8, Angular 19+
 git clone https://github.com/aisge/securitydemo.git
 git branch --all
 ----
-* Branches: `master` (ohne Security), `elytron.properties`, `elytron.jdbc`, `jwt`, `keycloak`
+* Branches: `master` (ohne Security), `elytron.properties`, `elytron.jdbc`, `security.jpa`, `jwt`, `keycloak`
 * Datenbank: H2 In-Memory -- kein DB-Start nötig, Daten kommen aus `import.sql`
 * Starten mit `./mvnw quarkus:dev`, Tests mit `./mvnw test`
 
