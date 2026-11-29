@@ -11,23 +11,28 @@ Branch: `elytron.jdbc`
 ----
 
 [.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
-=== User-Tabelle
+=== User- und Rollen-Tabelle
 
-`import.sql` -- Tabelle ist keine Entity, wird also hier angelegt:
+`import.sql` -- Tabellen sind keine Entities, werden also hier angelegt. +
+Ein User kann *mehrere Rollen* haben -> eigene Tabelle (1:n):
 
-[.source18]
+[.source15]
 [source,sql]
 ----
+drop table if exists quarkus_user_role;
 drop table if exists quarkus_user;
-create table quarkus_user (id int, username varchar(255),
-    password varchar(255), role varchar(255));
+create table quarkus_user (id int primary key,
+    username varchar(255) not null unique, password varchar(255) not null);
+create table quarkus_user_role (
+    user_id int not null references quarkus_user(id),
+    role varchar(255) not null, primary key (user_id, role));
 
-insert into quarkus_user values (1, 'max',  'passme', 'admin');
-insert into quarkus_user values (1, 'max',  'passme', 'user');
-insert into quarkus_user values (2, 'susi', 'passme', 'user');
+insert into quarkus_user values (1, 'max',  'passme');
+insert into quarkus_user values (2, 'susi', 'passme');
+insert into quarkus_user_role values (1, 'admin');
+insert into quarkus_user_role values (1, 'user');
+insert into quarkus_user_role values (2, 'user');
 ----
-
-WARNING: Mehrere Rollen: *eine Zeile pro Rolle*. `'admin,user'` wäre eine einzige Rolle namens "admin,user" (-> 403).
 
 [.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
 === Konfiguration (Klartext)
@@ -38,23 +43,28 @@ WARNING: Mehrere Rollen: *eine Zeile pro Rolle*. `'admin,user'` wäre eine einzi
 quarkus.http.auth.basic=true
 quarkus.security.jdbc.enabled=true
 quarkus.security.jdbc.principal-query.sql=\
-    SELECT u.password, u.role FROM quarkus_user u WHERE u.username=?
+    SELECT u.password, r.role FROM quarkus_user u \
+    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.clear-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.clear-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.attribute-mappings.0.index=2
 quarkus.security.jdbc.principal-query.attribute-mappings.0.to=groups
 ----
 
+NOTE: Der JOIN liefert *eine Zeile pro Rolle*, Elytron sammelt alle Werte in `groups`. +
+`'admin,user'` in einer Spalte wäre dagegen eine einzige Rolle namens "admin,user" (-> 403).
+
 [.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
 === Passwörter mit bcrypt
 
-Tabelle um `salt varchar(255)` und `iteration_count int` erweitern, dann:
+Tabelle `quarkus_user` um `salt varchar(255)` und `iteration_count int` erweitern, dann:
 
 [.source15]
 [source,bash]
 ----
 quarkus.security.jdbc.principal-query.sql=SELECT u.password, u.salt, \
-    u.iteration_count, u.role FROM quarkus_user u WHERE u.username=?
+    u.iteration_count, r.role FROM quarkus_user u \
+    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.salt-index=2
