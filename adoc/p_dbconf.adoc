@@ -78,22 +78,3 @@ quarkus.security.jdbc.principal-query.attribute-mappings.0.to=groups
 
 Hash und Salt (Base64) erzeugt im Demo-Projekt der `PasswordGeneratorEndpoint`:
 `GET /passwords/passme` -- nur zum Üben, Passwörter gehören nie in eine URL!
-
-[.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
-=== Alternative: Security JPA
-
-Heute übliche Variante: User als Entity, Passwort als bcrypt-Hash.
-
-[.source18]
-[source,java]
-----
-@Entity
-@UserDefinition
-public class AppUser extends PanacheEntity {
-    @Username public String username;
-    @Password public String password;   // BcryptUtil.bcryptHash(pw)
-    @Roles    public String role;       // hier: "admin,user" erlaubt
-}
-----
-
-Extension: `quarkus-security-jpa`
