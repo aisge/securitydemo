@@ -469,22 +469,22 @@ create table quarkus_user_role (
 
 insert into quarkus_user values (1, 'max',  'passme');
 insert into quarkus_user values (2, 'susi', 'passme');
+insert into quarkus_user values (3, 'hansi', 'passme');  -- keine Rolle
 insert into quarkus_user_role values (1, 'admin');
 insert into quarkus_user_role values (1, 'user');
 insert into quarkus_user_role values (2, 'user');</code></pre></div></div></div></section><section id="_konfiguration_klartext" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Konfiguration (Klartext)</h2><div class="slide-content"><div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">quarkus.http.auth.basic=true
 quarkus.security.jdbc.enabled=true
 quarkus.security.jdbc.principal-query.sql=\
     SELECT u.password, r.role FROM quarkus_user u \
-    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
+    LEFT JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.clear-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.clear-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.attribute-mappings.0.index=2
 quarkus.security.jdbc.principal-query.attribute-mappings.0.to=groups</code></pre></div></div>
-<div class="admonitionblock note"><table><tr><td class="icon"><i class="fa fa-info-circle" title="Note"></i></td><td class="content">Der JOIN liefert <strong>eine Zeile pro Rolle</strong>, Elytron sammelt alle Werte in <code>groups</code>.<br>
-<code>'admin,user'</code> in einer Spalte wäre dagegen eine einzige Rolle namens "admin,user" (&#8594; 403).</td></tr></table></div></div></section><section id="_passwörter_mit_bcrypt" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Passwörter mit bcrypt</h2><div class="slide-content"><div class="paragraph"><p>Tabelle <code>quarkus_user</code> um <code>salt varchar(255)</code> und <code>iteration_count int</code> erweitern, dann:</p></div>
+<div class="ulist small"><ul><li><p>Der JOIN liefert <strong>eine Zeile pro Rolle</strong>, Elytron sammelt alle Werte in <code>groups</code></p></li><li><p><strong>LEFT</strong> JOIN: User ohne Rolle (hansi) kann sich anmelden &#8594; <strong>403</strong> statt 401</p></li><li><p><code>'admin,user'</code> in einer Spalte wäre eine einzige Rolle "admin,user"</p></li></ul></div></div></section><section id="_passwörter_mit_bcrypt" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Passwörter mit bcrypt</h2><div class="slide-content"><div class="paragraph"><p>Tabelle <code>quarkus_user</code> um <code>salt varchar(255)</code> und <code>iteration_count int</code> erweitern, dann:</p></div>
 <div class="listingblock source15"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">quarkus.security.jdbc.principal-query.sql=SELECT u.password, u.salt, \
     u.iteration_count, r.role FROM quarkus_user u \
-    JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
+    LEFT JOIN quarkus_user_role r ON r.user_id = u.id WHERE u.username=?
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.enabled=true
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.password-index=1
 quarkus.security.jdbc.principal-query.bcrypt-password-mapper.salt-index=2
