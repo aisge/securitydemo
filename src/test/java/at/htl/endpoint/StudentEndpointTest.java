@@ -1,8 +1,8 @@
 package at.htl.endpoint;
 
 import io.quarkus.test.junit.QuarkusTest;
-import jakarta.json.Json;
-import jakarta.json.JsonObject;
+import io.quarkus.test.security.TestSecurity;
+import io.restassured.specification.RequestSpecification;
 import jakarta.ws.rs.core.MediaType;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +13,53 @@ import static org.hamcrest.CoreMatchers.is;
 @QuarkusTest
 class StudentEndpointTest {
 
+    // preemptive: Credentials werden sofort mitgeschickt (ohne vorherige 401-Challenge)
+    private RequestSpecification asUser() {
+        return given().auth().preemptive().basic("susi", "passme");
+    }
+
+    private RequestSpecification asAdmin() {
+        return given().auth().preemptive().basic("max", "passme");
+    }
+
+    @Test
+    void getAllWithoutLogin_401() {
+        given()
+                .when().get("/students")
+                .then()
+                .statusCode(401);
+    }
+
+    @Test
+    void getAllWithWrongPassword_401() {
+        given().auth().preemptive().basic("susi", "falsch")
+                .when().get("/students")
+                .then()
+                .statusCode(401);
+    }
+
+    @Test
+    void getAllWithoutRole_403() {
+        // hansi hat keine Rolle: Anmeldung klappt, aber @RolesAllowed("user") -> 403
+        given().auth().preemptive().basic("hansi", "passme")
+                .when().get("/students")
+                .then()
+                .statusCode(403);
+    }
 
     @Test
     void getAll() {
-        given()
+        asUser()
+                .when().get("/students")
+                .then()
+                .statusCode(200)
+                .body("$.size()", is(4));
+    }
+
+    @Test
+    void getAllAsAdmin() {
+        // max hat mehrere Rollen (admin und user) -> darf auch lesen
+        asAdmin()
                 .when().get("/students")
                 .then()
                 .statusCode(200)
@@ -25,7 +68,7 @@ class StudentEndpointTest {
 
     @Test
     void get() {
-        given()
+        asUser()
                 .when().get("/students/it0001")
                 .then()
                 .statusCode(200)
@@ -33,64 +76,78 @@ class StudentEndpointTest {
     }
 
     @Test
-    void createAndDelete() {
-        JsonObject tt = Json.createObjectBuilder()
-                .add("userid", "if1001")
-                .add("firstname", "Tom")
-                .add("lastname", "Tester")
-                .build();
+    void createAsUser_403() {
+        asUser()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                        {"userid": "if1002", "firstname": "Tom", "lastname": "Tester"}
+                        """)
+                .when().post("/students")
+                .then()
+                .statusCode(403);
+    }
 
-        given().contentType(MediaType.APPLICATION_JSON)
-                .body(tt.toString())
-                .when()
-                .post("/students")
+    @Test
+    void createAndDelete() {
+        asAdmin()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                        {"userid": "if1001", "firstname": "Tom", "lastname": "Tester"}
+                        """)
+                .when().post("/students")
                 .then()
                 .statusCode(201)
                 .header("Location", containsString("/students/if1001"));
 
-        given()
+        asUser()
                 .when().get("/students/if1001")
                 .then()
                 .statusCode(200)
                 .body(containsString("Tester"));
 
-        given().when()
-                .delete("students/if1001")
+        asAdmin()
+                .when().delete("/students/if1001")
                 .then()
                 .statusCode(204);
     }
 
     @Test
     void update() {
-        JsonObject mm = Json.createObjectBuilder()
-                .add("userid", "it0001")
-                .add("firstname", "Max2")
-                .add("lastname", "Muster2")
-                .build();
-        given()
+        asAdmin()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mm.toString())
+                .body("""
+                        {"userid": "it0001", "firstname": "Max2", "lastname": "Muster2"}
+                        """)
                 .when().put("/students")
                 .then()
                 .statusCode(204);
 
-        given()
+        asUser()
                 .when().get("/students/it0001")
                 .then()
                 .statusCode(200)
                 .body(containsString("Muster2"));
 
-        mm = Json.createObjectBuilder()
-                .add("userid", "it0001")
-                .add("firstname", "Max")
-                .add("lastname", "Muster")
-                .build();
-        given()
+        asAdmin()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mm.toString())
+                .body("""
+                        {"userid": "it0001", "firstname": "Max", "lastname": "Muster"}
+                        """)
                 .when().put("/students")
                 .then()
                 .statusCode(204);
     }
 
+    /**
+     * Alternative ohne echte Anmeldung: @TestSecurity setzt User und Rollen direkt
+     * (Dependency io.quarkus:quarkus-test-security).
+     */
+    @Test
+    @TestSecurity(user = "testuser", roles = "user")
+    void getAllWithTestSecurity() {
+        given()
+                .when().get("/students")
+                .then()
+                .statusCode(200);
+    }
 }
