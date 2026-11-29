@@ -415,8 +415,8 @@ ul.byline li + li {
 }
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/v4-shims.min.css"><link rel="stylesheet" href="css/presentation.css"></head><body><div class="reveal"><div class="slides"><section class="title" data-state="title"><h1>Security mit Quarkus</h1><p class="byline">
   <span class="author">Gerald Aistleitner &lt;g.aistleitner@htl-leonding.ac.at&gt;</span>
-  </p></section><section><section id="_security_mit_quarkus" class="lightbg" data-background-opacity="0.2"><h2>Security mit Quarkus</h2><div class="slide-content"><div class="paragraph"><p>Bisher waren unsere REST-Services immer für alle erreichbar, die Zugriff auf den Rechner hatten.</p></div><div class="paragraph"><p>Absichern der Services ist über mehrere Wege möglich.</p></div><div class="paragraph"><p>Folgende Varianten werden hier behandelt:</p></div><div class="ulist"><ul><li><p>Benutzerkonfiguration in Properties-Files (Elytron)</p></li><li><p>Benutzerkonfiguration in der DB (Elytron JDBC)</p></li><li><p>JWT (SmallRye JWT)</p></li><li><p>OpenID Connect / Keycloak</p></li></ul></div><div class="paragraph"><p>Basis: Java 21, Quarkus 3.40, Keycloak 26.8, Angular 19+</p></div></div></section><section id="_ausgangsprojekt_aufbauen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Ausgangsprojekt aufbauen</h2><div class="slide-content"><div class="ulist"><ul><li><p>Git-Projekt klonen und alle Branches anzeigen:</p><div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">git clone https://github.com/aisge/securitydemo.git
-git branch --all</code></pre></div></div></li><li><p>Branches: <code>master</code> (ohne Security), <code>elytron.properties</code>, <code>elytron.jdbc</code>, <code>jwt</code>, <code>keycloak</code></p></li><li><p>Datenbank: H2 In-Memory&#8201;&#8212;&#8201;kein DB-Start nötig, Daten kommen aus <code>import.sql</code></p></li><li><p>Starten mit <code>./mvnw quarkus:dev</code>, Tests mit <code>./mvnw test</code></p></li></ul></div></div></section><section id="_security_policy_mittels_annotationen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Security Policy mittels Annotationen</h2><div class="slide-content"><div class="ulist"><ul><li><p>GET-Methoden: <code>@RolesAllowed("user")</code></p></li><li><p>ändernde Methoden (POST/PUT/DELETE): <code>@RolesAllowed("admin")</code></p></li><li><p>öffentlich: <code>@PermitAll</code></p></li></ul></div>
+  </p></section><section><section id="_security_mit_quarkus" class="lightbg" data-background-opacity="0.2"><h2>Security mit Quarkus</h2><div class="slide-content"><div class="paragraph"><p>Bisher waren unsere REST-Services immer für alle erreichbar, die Zugriff auf den Rechner hatten.</p></div><div class="paragraph"><p>Absichern der Services ist über mehrere Wege möglich.</p></div><div class="paragraph"><p>Folgende Varianten werden hier behandelt:</p></div><div class="ulist"><ul><li><p>Benutzerkonfiguration in Properties-Files (Elytron)</p></li><li><p>Benutzerkonfiguration in der DB (Elytron JDBC)</p></li><li><p>User als JPA-Entity (Security JPA)</p></li><li><p>JWT (SmallRye JWT)</p></li><li><p>OpenID Connect / Keycloak</p></li></ul></div><div class="paragraph"><p>Basis: Java 21, Quarkus 3.40, Keycloak 26.8, Angular 19+</p></div></div></section><section id="_ausgangsprojekt_aufbauen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Ausgangsprojekt aufbauen</h2><div class="slide-content"><div class="ulist"><ul><li><p>Git-Projekt klonen und alle Branches anzeigen:</p><div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">git clone https://github.com/aisge/securitydemo.git
+git branch --all</code></pre></div></div></li><li><p>Branches: <code>master</code> (ohne Security), <code>elytron.properties</code>, <code>elytron.jdbc</code>, <code>security.jpa</code>, <code>jwt</code>, <code>keycloak</code></p></li><li><p>Datenbank: H2 In-Memory&#8201;&#8212;&#8201;kein DB-Start nötig, Daten kommen aus <code>import.sql</code></p></li><li><p>Starten mit <code>./mvnw quarkus:dev</code>, Tests mit <code>./mvnw test</code></p></li></ul></div></div></section><section id="_security_policy_mittels_annotationen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Security Policy mittels Annotationen</h2><div class="slide-content"><div class="ulist"><ul><li><p>GET-Methoden: <code>@RolesAllowed("user")</code></p></li><li><p>ändernde Methoden (POST/PUT/DELETE): <code>@RolesAllowed("admin")</code></p></li><li><p>öffentlich: <code>@PermitAll</code></p></li></ul></div>
 <div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-java hljs" data-noescape="true" data-lang="java">import jakarta.annotation.security.RolesAllowed;
 
 @GET
@@ -492,15 +492,53 @@ quarkus.security.jdbc.principal-query.bcrypt-password-mapper.iteration-count-ind
 quarkus.security.jdbc.principal-query.attribute-mappings.0.index=4
 quarkus.security.jdbc.principal-query.attribute-mappings.0.to=groups</code></pre></div></div>
 <div class="paragraph"><p>Hash und Salt (Base64) erzeugt im Demo-Projekt der <code>PasswordGeneratorEndpoint</code>:
-<code>GET /passwords/passme</code>&#8201;&#8212;&#8201;nur zum Üben, Passwörter gehören nie in eine URL!</p></div></div></section><section id="_alternative_security_jpa" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Alternative: Security JPA</h2><div class="slide-content"><div class="paragraph"><p>Heute übliche Variante: User als Entity, Passwort als bcrypt-Hash.</p></div>
-<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-java hljs" data-noescape="true" data-lang="java">@Entity
+<code>GET /passwords/passme</code>&#8201;&#8212;&#8201;nur zum Üben, Passwörter gehören nie in eine URL!</p></div></div></section></section>
+<section><section id="_security_jpa" class="lightbg" data-background-opacity="0.2"><h2>Security JPA</h2><div class="slide-content"><div class="paragraph"><p>User als Entity, Passwort als bcrypt-Hash&#8201;&#8212;&#8201;heute übliche Variante.<br>
+Branch: <code>security.jpa</code></p></div><div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash">./mvnw quarkus:add-extension \
+    -Dextensions="quarkus-security-jpa"</code></pre></div></div><div class="listingblock"><div class="content"><pre class="highlightjs highlight"><code class="language-bash hljs" data-noescape="true" data-lang="bash"># application.properties
+quarkus.http.auth.basic=true</code></pre></div></div></div></section><section id="_user_entity" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>User-Entity</h2><div class="slide-content"><div class="listingblock source15"><div class="content"><pre class="highlightjs highlight"><code class="language-java hljs" data-noescape="true" data-lang="java">@Entity
+@Table(name = "app_user")
 @UserDefinition
 public class AppUser extends PanacheEntity {
-    @Username public String username;
-    @Password public String password;   // BcryptUtil.bcryptHash(pw)
-    @Roles    public String role;       // hier: "admin,user" erlaubt
+    @Username @Column(nullable = false, unique = true)
+    public String username;
+
+    @Password @Column(nullable = false)    // bcrypt-Hash
+    public String password;
+
+    @Roles                                  // mehrere Rollen -&gt; eigene Tabelle
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "app_user_role", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "role", nullable = false)
+    public Set&lt;String&gt; roles = new HashSet&lt;&gt;();
+}</code></pre></div></div></div></section><section id="_generierte_tabellen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Generierte Tabellen</h2><div class="slide-content"><div class="paragraph"><p>Hibernate erzeugt dieselbe Struktur wie bei Elytron JDBC&#8201;&#8212;&#8201;<strong>1. Normalform</strong>:</p></div>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-sql hljs" data-noescape="true" data-lang="sql">create table app_user (id bigint not null,
+    password varchar(255) not null,
+    username varchar(255) not null unique, primary key (id));
+create table app_user_role (user_id bigint not null,
+    role varchar(255) not null, primary key (user_id, role));
+alter table app_user_role add constraint ...
+    foreign key (user_id) references app_user;</code></pre></div></div>
+<div class="paragraph"><p>Den JOIN (auch für User ohne Rolle) erledigt Hibernate.</p></div></div></section><section id="_user_anlegen" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/typing.mp4" data-background-video-loop data-background-opacity="0.3"><h2>User anlegen</h2><div class="slide-content"><div class="paragraph"><p>Nicht über <code>import.sql</code>&#8201;&#8212;&#8201;das Passwort muss mit bcrypt gehasht werden:</p></div>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-java hljs" data-noescape="true" data-lang="java">public static AppUser add(String username, String password, String... roles) {
+    AppUser user = new AppUser();
+    user.username = username;
+    user.password = BcryptUtil.bcryptHash(password);
+    user.roles.addAll(Set.of(roles));
+    user.persist();
+    return user;
 }</code></pre></div></div>
-<div class="paragraph"><p>Extension: <code>quarkus-security-jpa</code></p></div></div></section></section>
+<div class="listingblock source18"><div class="content"><pre class="highlightjs highlight"><code class="language-java hljs" data-noescape="true" data-lang="java">@Singleton
+public class UserLoader {
+    @Transactional
+    void loadUsers(@Observes StartupEvent event) {
+        AppUser.add("max", "passme", "admin", "user");   // mehrere Rollen
+        AppUser.add("susi", "passme", "user");
+        AppUser.add("hansi", "passme");                  // keine Rolle -&gt; 403
+    }
+}</code></pre></div></div></div></section><section id="_rollen_nicht_kommagetrennt" class="lightbg" data-background-video="https://github.com/aisge/presentationbgvids/raw/master/configuration.mp4" data-background-video-loop data-background-opacity="0.3"><h2>Rollen: nicht kommagetrennt!</h2><div class="slide-content"><div class="paragraph"><p><code>@Roles</code> geht auch mit <code>String role = "admin,user"</code>&#8201;&#8212;&#8201;Quarkus trennt beim Komma. Aber:</p></div>
+<div class="ulist"><ul><li><p>verletzt die <strong>1. Normalform</strong> (mehrere Werte in einer Spalte)</p></li><li><p>"Alle Admins?" nur mit <code>LIKE '%admin%'</code>&#8201;&#8212;&#8201;findet auch "superadmin"</p></li><li><p><code>role = null</code> (User ohne Rolle) &#8594; <strong>500</strong> (NullPointerException)</p></li></ul></div>
+<div class="paragraph"><p>Daher: <code>Set&lt;String&gt;</code> mit <code>@ElementCollection</code> (oder eigene <code>Role</code>-Entity mit <code>@RolesValue</code>)</p></div></div></section></section>
 <section><section id="_security_mittels_jwt" class="lightbg" data-background-opacity="0.2"><h2>Security mittels JWT</h2><div class="slide-content"><div class="paragraph"><p>Die Services sollen via RBAC (Role Based Access Control) mit JWT abgesichert werden.<br>
 Branch: <code>jwt</code></p></div></div></section><section id="_was_ist_jwt" class="lightbg" data-background-opacity="0.2"><h2>Was ist JWT</h2><div class="slide-content"><div class="ulist"><ul><li><p>JWT = JSON Web Token</p></li><li><p>Nach <a href="https://tools.ietf.org/html/rfc7519" target="_blank">RFC 7519</a> genormtes Access Token</p></li><li><p>Enthält alle wichtigen Informationen über eine Entität, deshalb</p><div class="ulist"><ul><li><p>ist nicht jeweils eine neue Datenbankabfrage notwendig</p></li><li><p>muss die Sitzung nicht am Server gespeichert werden (stateless möglich)</p></li></ul></div></li></ul></div></div></section><section id="_aufbau_eines_jwt" class="lightbg" data-background-opacity="0.2"><h2>Aufbau eines JWT</h2><div class="slide-content"><div class="ulist"><ul><li><p>JWT besteht aus 3 Teilen:</p><div class="ulist"><ul><li><p>HEADER</p></li><li><p>PAYLOAD</p></li><li><p>SIGNATURE</p></li></ul></div></li><li><p>Jeweils Base64-kodiert und durch einen Punkt getrennt (HEADER.PAYLOAD.SIGNATURE)</p></li></ul></div></div></section><section id="_aufbau_eines_jwt_header" class="lightbg" data-background-opacity="0.2"><h2>Aufbau eines JWT - Header</h2><div class="slide-content"><div class="paragraph"><p>Header besteht meist aus zwei Teilen:</p></div>
 <div class="ulist"><ul><li><p><code>alg</code><br>

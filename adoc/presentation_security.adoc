@@ -19,6 +19,8 @@ include::p_propfiles.adoc[]
 
 include::p_dbconf.adoc[]
 
+include::p_jpa.adoc[]
+
 include::p_jwt.adoc[]
 
 include::p_keycloak.adoc[]

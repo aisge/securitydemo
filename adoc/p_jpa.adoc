@@ -1,0 +1,103 @@
+[.lightbg,background-opacity="0.2"]
+== Security JPA
+
+User als Entity, Passwort als bcrypt-Hash -- heute übliche Variante. +
+Branch: `security.jpa`
+
+[source,bash]
+----
+./mvnw quarkus:add-extension \
+    -Dextensions="quarkus-security-jpa"
+----
+
+[source,bash]
+----
+# application.properties
+quarkus.http.auth.basic=true
+----
+
+[.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
+=== User-Entity
+
+[.source15]
+[source,java]
+----
+@Entity
+@Table(name = "app_user")
+@UserDefinition
+public class AppUser extends PanacheEntity {
+    @Username @Column(nullable = false, unique = true)
+    public String username;
+
+    @Password @Column(nullable = false)    // bcrypt-Hash
+    public String password;
+
+    @Roles                                  // mehrere Rollen -> eigene Tabelle
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "app_user_role", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "role", nullable = false)
+    public Set<String> roles = new HashSet<>();
+}
+----
+
+[.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
+=== Generierte Tabellen
+
+Hibernate erzeugt dieselbe Struktur wie bei Elytron JDBC -- *1. Normalform*:
+
+[.source18]
+[source,sql]
+----
+create table app_user (id bigint not null,
+    password varchar(255) not null,
+    username varchar(255) not null unique, primary key (id));
+create table app_user_role (user_id bigint not null,
+    role varchar(255) not null, primary key (user_id, role));
+alter table app_user_role add constraint ...
+    foreign key (user_id) references app_user;
+----
+
+Den JOIN (auch für User ohne Rolle) erledigt Hibernate.
+
+[.lightbg,background-video="{backgroundimg}/typing.mp4",background-video-loop="true",background-opacity="0.3"]
+=== User anlegen
+
+Nicht über `import.sql` -- das Passwort muss mit bcrypt gehasht werden:
+
+[.source18]
+[source,java]
+----
+public static AppUser add(String username, String password, String... roles) {
+    AppUser user = new AppUser();
+    user.username = username;
+    user.password = BcryptUtil.bcryptHash(password);
+    user.roles.addAll(Set.of(roles));
+    user.persist();
+    return user;
+}
+----
+
+[.source18]
+[source,java]
+----
+@Singleton
+public class UserLoader {
+    @Transactional
+    void loadUsers(@Observes StartupEvent event) {
+        AppUser.add("max", "passme", "admin", "user");   // mehrere Rollen
+        AppUser.add("susi", "passme", "user");
+        AppUser.add("hansi", "passme");                  // keine Rolle -> 403
+    }
+}
+----
+
+[.lightbg,background-video="{backgroundimg}/configuration.mp4",background-video-loop="true",background-opacity="0.3"]
+=== Rollen: nicht kommagetrennt!
+
+`@Roles` geht auch mit `String role = "admin,user"` -- Quarkus trennt beim Komma. Aber:
+
+* verletzt die *1. Normalform* (mehrere Werte in einer Spalte)
+* "Alle Admins?" nur mit `LIKE '%admin%'` -- findet auch "superadmin"
+* `role = null` (User ohne Rolle) -> *500* (NullPointerException)
+
+Daher: `Set<String>` mit `@ElementCollection` (oder eigene `Role`-Entity mit `@RolesValue`)
